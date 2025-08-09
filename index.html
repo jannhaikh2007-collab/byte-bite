@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Byte &amp; Bite — Rush + Bonus Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fff7ee; --card:rgba(255,244,230,0.96); --accent:#ff7b00; --muted:#6d4c41;
+    --good:#28a745; --warn:#f1c40f; --bad:#e74c3c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Baloo 2',cursive;background:
+    radial-gradient(circle at 10% 20%, #fffdf8 0%, #fff7ee 35%, #ffe9d1 100%),
+    url('https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.0.3&s=e6b3f1367d2b98f6a3a7f7abcb3e22fd') center/cover fixed;
+    min-height:100vh;color:var(--muted);-webkit-font-smoothing:antialiased;}
+  .wrap{display:flex;align-items:center;justify-content:center;padding:28px;min-height:100vh}
+  .game{width:100%;max-width:1100px;background:var(--card);border-radius:16px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,0.25);overflow:hidden}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  h1{margin:0;font-size:1.9rem;color:var(--accent)}
+  .controls{display:flex;gap:8px;align-items:center}
+  .btn{background:linear-gradient(180deg,#ffd59a,#ffb74d);border:0;padding:10px 14px;border-radius:10px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(255,123,0,0.2)}
+  .btn.secondary{background:#fff;border:1px solid rgba(0,0,0,0.06);font-weight:800}
+  .layout{display:flex;gap:18px;margin-top:16px;flex-wrap:wrap}
+  .left{flex:1;min-width:360px}
+  .right{width:360px;min-width:280px}
+  .topbar{display:flex;justify-content:space-between;align-items:center}
+  .meta{font-size:.95rem;color:#7b5a50}
+  .customers{display:flex;gap:12px;margin-top:12px;align-items:flex-end;height:150px}
+  .customer{width:160px;background:linear-gradient(180deg,#fff,#fff8e6);border-radius:12px;padding:8px;border:2px solid rgba(0,0,0,0.04);box-shadow:0 6px 18px rgba(0,0,0,0.08);display:flex;flex-direction:column;align-items:center;justify-content:space-between;position:relative;overflow:visible;transition:transform .45s cubic-bezier(.2,.9,.2,1)}
+  .cust-face{font-size:2.6rem}
+  .cust-mood{font-weight:800;margin-top:6px}
+  .cust-timer{width:96%;height:10px;background:#f0f0f0;border-radius:12px;overflow:hidden;margin-top:8px}
+  .cust-bar{height:100%;width:100%;background:linear-gradient(90deg,var(--good),var(--warn));transition:width .5s linear, background-color .35s}
+  .cust-order{font-weight:700;background:#fffef6;border-radius:8px;padding:6px 8px;margin-top:6px;border:1px dashed rgba(0,0,0,0.04);font-size:.9rem;text-align:center}
+  .ingredients{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .ingredient{width:86px;height:86px;border-radius:12px;border:2px solid rgba(0,0,0,0.06);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.4rem;background:linear-gradient(180deg,#fff8ec,#ffe0b2);box-shadow:0 6px 14px rgba(0,0,0,0.08);cursor:pointer;user-select:none;touch-action:manipulation;transition:transform .18s, box-shadow .18s}
+  .ingredient:active{transform:scale(.97)}
+  .ingredient.bounce{animation:bounce-scale .36s cubic-bezier(.2,.9,.2,1)}
+  @keyframes bounce-scale{0%{transform:scale(1)}50%{transform:scale(1.25)}100%{transform:scale(1)}}
+  #plate{min-height:160px;background:linear-gradient(180deg,#fffefa,#fff3e0);border:2px dashed rgba(0,0,0,0.06);border-radius:12px;padding:10px;display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;overflow:hidden}
+  .layer{font-size:2.2rem;margin:6px 0;opacity:0;transform:translateY(-18px);transition:transform .36s ease,opacity .28s}
+  .layer.show{opacity:1;transform:translateY(0)}
+  .panel{background:#fff8e7;border-radius:12px;padding:12px;margin-bottom:12px;border:1px solid rgba(0,0,0,0.03)}
+  .stat{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed rgba(0,0,0,0.04)}
+  .stat:last-child{border-bottom:none}
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;z-index:999}
+  .modal{background:var(--card);padding:18px;border-radius:12px;width:95%;max-width:760px;box-shadow:0 12px 36px rgba(0,0,0,0.45)}
+  @media (max-width:980px){ .customers{height:120px;gap:8px} .ingredient{width:70px;height:70px;font-size:1.1rem} .right{width:100%} .layout{flex-direction:column} .customer{width:46%} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="game" role="application" aria-label="Byte and Bite game">
+    <header>
+      <div>
+        <h1>Byte &amp; Bite — Rush + Bonus Quiz</h1>
+        <div class="meta">Serve orders, finish the day, answer quiz for bonuses.</div>
+      </div>
+      <div class="controls">
+        <div class="meta">Coins: <strong id="coins">0</strong></div>
+        <div class="meta">Score: <strong id="score">0</strong></div>
+        <button id="startBtn" class="btn">Start Day</button>
+        <button id="endDayBtn" class="btn secondary">End Day / Quiz</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="left">
+        <div class="topbar">
+          <div class="meta">Day <strong id="day">1</strong> • Level <strong id="level">1</strong></div>
+          <div class="meta">High Score: <strong id="highScore">0</strong></div>
+        </div>
+
+        <div class="customers" id="customersZone" aria-live="polite"></div>
+
+        <div style="margin-top:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="meta" style="font-weight:800">Active Orders</div>
+            <div class="meta">Streak: <strong id="streak">0</strong></div>
+          </div>
+
+          <div class="ingredients" id="ingredientsZone" aria-hidden="false"></div>
+
+          <div style="margin-top:12px">
+            <div id="plate"></div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button id="serveBtn" class="btn">Serve</button>
+              <button id="clearBtn" class="btn secondary">Clear Plate</button>
+              <button id="pauseBtn" class="btn secondary">Pause</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="right">
+        <div class="panel">
+          <h3>Day Summary</h3>
+          <div class="stat"><div>Score</div><div id="scorePanel">0</div></div>
+          <div class="stat"><div>Day</div><div id="dayPanel">1</div></div>
+          <div class="stat"><div>Level</div><div id="levelPanel">1</div></div>
+          <div class="stat"><div>Coins</div><div id="coinsPanel">0</div></div>
+        </div>
+
+        <div class="panel">
+          <h3>How it works</h3>
+          <div class="meta">Serve customers quickly. At day's end, answer a randomized 3-question quiz. Each correct answer awards coins and adds a small time boost to the next day.</div>
+        </div>
+
+        <div class="panel" style="text-align:center">
+          <button id="showHighBtn" class="btn">View High Score</button>
+          <button id="resetBtn" class="btn secondary" style="margin-left:8px">Reset High</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- Quiz modal (3 questions per day) -->
+<div id="quizModal" style="display:none" class="modal-bg" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="margin:0">Daily Bonus Quiz</h2>
+      <div>Day <strong id="quizDay">1</strong></div>
+    </div>
+    <div id="quizContent" style="margin-top:12px">
+      <div id="quizQuestion" style="font-weight:800;margin-bottom:10px"></div>
+      <div id="quizOptions" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div id="quizNote" style="height:26px;margin-top:8px;font-weight:900"></div>
+    </div>
+    <div style="text-align:right;margin-top:12px">
+      <button id="nextQuizBtn" class="btn" style="display:none">Next</button>
+      <button id="closeQuizBtn" class="btn secondary">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Byte & Bite — Rush + Bonus Quiz
+   - Multicustomers, plate stacking
+   - End-of-day 3-question randomized quiz (ICT / Home Ec)
+   - Correct answers: coins + time boost (applies next day)
+   - Save high score & coins to localStorage
+*/
+
+/* ----- Data ----- */
+const INGREDIENTS = [
+  {id:'bun', label:'Bun', emoji:'🥯'},
+  {id:'patty', label:'Patty', emoji:'🍖'},
+  {id:'cheese', label:'Cheese', emoji:'🧀'},
+  {id:'lettuce', label:'Lettuce', emoji:'🥬'},
+  {id:'tomato', label:'Tomato', emoji:'🍅'},
+  {id:'fries', label:'Fries', emoji:'🍟'},
+  {id:'pizza', label:'Pizza slice', emoji:'🍕'},
+  {id:'drink', label:'Drink', emoji:'🥤'},
+  {id:'onion', label:'Onion', emoji:'🧅'}
+];
+
+// Quiz bank (ICT & Home Economics mixed). Each item has answers array; some may have multiple ok:true.
+const QUIZ_BANK = [
+  {q:"What temperature should you cook ground beef to be safe?", a:[{t:"160°F (71°C)",ok:true},{t:"145°F (63°C)"},{t:"180°F (82°C)"}]},
+  {q:"Which prevents cross-contamination?", a:[{t:"Separate cutting boards",ok:true},{t:"Use same knife without washing"},{t:"Leave raw meat on counter"}]},
+  {q:"Which helps bread to rise?", a:[{t:"Yeast",ok:true},{t:"Salt"},{t:"Sugar"}]},
+  {q:"What does 'al dente' mean for pasta?", a:[{t:"Firm to the bite",ok:true},{t:"Overcooked"},{t:"Soft and mushy"}]},
+  {q:"Which vitamin is abundant in citrus?", a:[{t:"Vitamin C",ok:true},{t:"Vitamin A"},{t:"Vitamin D"}]},
+  {q:"Which tool checks meat internal temperature?", a:[{t:"Meat thermometer",ok:true},{t:"Timer"},{t:"Scale"}]},
+  {q:"Which input device is used to point and click on computers?", a:[{t:"Mouse",ok:true},{t:"Keyboard"},{t:"Monitor"}]},
+  {q:"What does 'save' do in most programs?", a:[{t:"Store changes to a file",ok:true},{t:"Print the document"},{t:"Delete the file"}]},
+  {q:"Which is a basic function of an operating system?", a:[{t:"Manage resources and hardware",ok:true},{t:"Write documents"},{t:"Design graphics"}]},
+  {q:"Which is a simple way to secure a password?", a:[{t:"Use a long unique passphrase",ok:true},{t:"Write it on a sticky note",},{t:"Share with friends"}]},
+  {q:"What's the main ingredient in guacamole?", a:[{t:"Avocado",ok:true},{t:"Tomato"},{t:"Cheese"}]},
+  {q:"Which is a good practice when working with hot oil?", a:[{t:"Keep lid nearby and use tongs",ok:true},{t:"Throw water on it"},{t:"Leave it unattended"}]},
+  {q:"Which HTML tag creates a hyperlink?", a:[{t:"<a>",ok:true},{t:"<p>"},{t:"<img>"}]},
+  {q:"What is an IP address used for?", a:[{t:"Identifying a device on a network",ok:true},{t:"Printing files"},{t:"Editing images"}]},
+  {q:"Which household measurement equals 1,000 grams?", a:[{t:"1 kilogram",ok:true},{t:"100 grams"},{t:"10 kilograms"}]}
+];
+
+/* ----- UI refs ----- */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const customersZone = $('#customersZone');
+const ingredientsZone = $('#ingredientsZone');
+const plate = $('#plate');
+const scoreEl = $('#score');
+const scorePanel = $('#scorePanel');
+const dayEl = $('#day');
+const levelEl = $('#level');
+const highScoreEl = $('#highScore');
+const coinsEl = $('#coins');
+const coinsPanel = $('#coinsPanel');
+const streakEl = $('#streak');
+
+const startBtn = $('#startBtn');
+const endDayBtn = $('#endDayBtn');
+const serveBtn = $('#serveBtn');
+const clearBtn = $('#clearBtn');
+const pauseBtn = $('#pauseBtn');
+const showHighBtn = $('#showHighBtn');
+const resetBtn = $('#resetBtn');
+
+const quizModal = $('#quizModal');
+const quizQuestion = $('#quizQuestion');
+const quizOptions = $('#quizOptions');
+const quizNote = $('#quizNote');
+const nextQuizBtn = $('#nextQuizBtn');
+const closeQuizBtn = $('#closeQuizBtn');
+const quizDay = $('#quizDay');
+
+/* ----- Audio (WebAudio simple) ----- */
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+const audioCtx = new AudioCtx();
+function tone(freq=440, dur=0.12, type='sine', when=0){
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = type; o.frequency.value = freq;
+  o.connect(g); g.connect(audioCtx.destination);
+  g.gain.value = 0.0001;
+  g.gain.exponentialRampToValueAtTime(0.12, audioCtx.currentTime+when+0.01);
+  o.start(audioCtx.currentTime+when);
+  g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime+when+dur);
+  o.stop(audioCtx.currentTime+when+dur+0.02);
+}
+function playClick(){ tone(900,0.06,'square') }
+function playError(){ tone(220,0.26,'sawtooth'); tone(160,0.14,'sawtooth',0.08) }
+function playSuccess(){ tone(880,0.08,'sine'); tone(1100,0.1,'sine',0.06); tone(1320,0.12,'sine',0.12) }
+
+/* ----- State ----- */
+let state = {
+  playing:false,
+  day:1,
+  level:1,
+  score:0,
+  highScore:0,
+  coins:0,
+  customers:[],
+  plate:[],
+  paused:false,
+  nextDayTimeBoost:0 // seconds added to each customer next day per correct quiz
+};
+
+const HS_KEY = 'bb_high_v3';
+const COINS_KEY = 'bb_coins_v3';
+
+/* ----- Storage ----- */
+function loadHighAndCoins(){
+  state.highScore = parseInt(localStorage.getItem(HS_KEY) || '0',10) || 0;
+  state.coins = parseInt(localStorage.getItem(COINS_KEY) || '0',10) || 0;
+  highScoreEl.textContent = state.highScore;
+  coinsEl.textContent = state.coins;
+  coinsPanel.textContent = state.coins;
+}
+function saveHighAndCoins(){
+  if(state.score > state.highScore){
+    state.highScore = state.score;
+    localStorage.setItem(HS_KEY, state.highScore);
+    highScoreEl.textContent = state.highScore;
+  }
+  localStorage.setItem(COINS_KEY, state.coins);
+}
+
+/* ----- Utilities ----- */
+const rand = n => Math.floor(Math.random()*n);
+const sample = arr => arr[rand(arr.length)];
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+
+/* ----- Customers ----- */
+function createCustomer(order, timeSec){
+  const id = 'c'+Date.now()+rand(9999);
+  const el = document.createElement('div');
+  el.className = 'customer';
+  // face
+  const face = document.createElement('div'); face.className='cust-face'; face.textContent = sample(['🙂','😄','😎','😋','🤠']);
+  el.appendChild(face);
+  // mood
+  const mood = document.createElement('div'); mood.className='cust-mood'; mood.textContent = 'Waiting...';
+  el.appendChild(mood);
+  // bar
+  const barWrap = document.createElement('div'); barWrap.className='cust-timer';
+  const bar = document.createElement('div'); bar.className='cust-bar'; barWrap.appendChild(bar); el.appendChild(barWrap);
+  // order text
+  const orderDiv = document.createElement('div'); orderDiv.className='cust-order';
+  orderDiv.textContent = order.map(i=> (INGREDIENTS.find(x=>x.id===i)||{emoji:i}).emoji + ' ' + ((INGREDIENTS.find(x=>x.id===i)||{label:i}).label)).join(' → ');
+  el.appendChild(orderDiv);
+  customersZone.appendChild(el);
+
+  const obj = {id, el, faceEl:face, moodEl:mood, barEl:bar, order:order, maxTime:timeSec, timeLeft:timeSec, interval:null, active:true};
+  obj.interval = setInterval(()=>{
+    if(state.paused) return;
+    obj.timeLeft -= 1;
+    updateCustBar(obj);
+    if(obj.timeLeft <= 0){
+      clearInterval(obj.interval);
+      obj.active = false;
+      customerLeaves(obj,false);
+    }
+  },1000);
+  return obj;
+}
+
+function updateCustBar(obj){
+  const pct = clamp(obj.timeLeft/obj.maxTime,0,1);
+  obj.barEl.style.width = (pct*100)+'%';
+  if(pct>0.6) obj.barEl.style.background = 'linear-gradient(90deg,var(--good),var(--warn))';
+  else if(pct>0.3) obj.barEl.style.background = 'linear-gradient(90deg,var(--warn),#ffa726)';
+  else obj.barEl.style.background = 'linear-gradient(90deg,var(--bad),#ff6b6b)';
+  if(pct>0.66) obj.moodEl.textContent = 'Patient';
+  else if(pct>0.33) obj.moodEl.textContent = 'Hurrying';
+  else obj.moodEl.textContent = 'Impatient';
+}
+
+function customerLeaves(obj, served){
+  if(served){ obj.faceEl.textContent='🤩'; playSuccess(); } else { obj.faceEl.textContent='😡'; playError(); }
+  setTimeout(()=>{
+    obj.el.classList.add('exit');
+    setTimeout(()=>{
+      if(obj.interval) clearInterval(obj.interval);
+      if(obj.el && obj.el.parentNode) obj.el.parentNode.removeChild(obj.el);
+      state.customers = state.customers.filter(c=>c!==obj);
+    },600);
+  },400);
+}
+
+/* spawn customers according to level and day */
+function spawnCustomers(count){
+  for(let i=0;i<count;i++){
+    const order = generateOrder(state.level);
+    const baseTime = Math.max(12, 26 - state.level*3);
+    const timeSec = baseTime + state.nextDayTimeBoost + rand(6); // apply time boost bonus
+    const c = createCustomer(order, timeSec);
+    state.customers.push(c);
+    updateCustBar(c);
+  }
+}
+
+/* pick matching customer for plate */
+function findMatchingCustomer(plateSeq){
+  for(const c of state.customers){
+    if(JSON.stringify(c.order) === JSON.stringify(plateSeq)) return c;
+  }
+  return null;
+}
+
+/* ----- Orders ----- */
+function generateOrder(level){
+  const len = clamp(3 + Math.floor(level/2), 3, 6);
+  const choices = INGREDIENTS.map(i=>i.id);
+  const order = [];
+  order.push('bun');
+  while(order.length < len-1){
+    const pick = choices[rand(choices.length)];
+    if(pick === 'bun' && order.length < len-1) continue; // avoid buns in middle (optional)
+    order.push(pick);
+  }
+  if(order[order.length-1] !== 'bun') order.push('bun');
+  return order;
+}
+
+/* ----- Ingredients UI ----- */
+function buildIngredientButtons(){
+  ingredientsZone.innerHTML = '';
+  INGREDIENTS.forEach(it=>{
+    const d = document.createElement('div');
+    d.className='ingredient';
+    d.setAttribute('data-id', it.id);
+    d.innerHTML = `<div style="font-weight:800">${it.label}</div><div style="font-size:1.6rem">${it.emoji}</div>`;
+    d.addEventListener('pointerdown', e=>{
+      e.preventDefault();
+      if(!state.playing || state.paused) return;
+      playClick();
+      addToPlate(it.id, d);
+    }, {passive:false});
+    ingredientsZone.appendChild(d);
+  });
+}
+
+/* Plate functions */
+function addToPlate(id, btn){
+  if(state.plate.length >= 8) return;
+  state.plate.push(id);
+  renderPlate();
+  btn.classList.remove('bounce'); void btn.offsetWidth; btn.classList.add('bounce');
+}
+
+function renderPlate(){
+  plate.innerHTML = '';
+  state.plate.forEach((id, idx)=>{
+    const it = INGREDIENTS.find(i=>i.id===id);
+    const div = document.createElement('div'); div.className='layer'; div.textContent = it? it.emoji : id;
+    plate.appendChild(div);
+    setTimeout(()=> div.classList.add('show'), 40 + idx*60);
+  });
+}
+
+function clearPlate(){
+  state.plate = [];
+  renderPlate();
+}
+
+/* Serve */
+function serve(){
+  if(!state.playing || state.paused) return;
+  if(state.plate.length === 0){ playError(); return; }
+  const matched = findMatchingCustomer(state.plate);
+  if(matched){
+    const pct = clamp(matched.timeLeft / matched.maxTime, 0, 1);
+    let pts = Math.floor(10 + pct*20 + state.level*2);
+    state.coins += Math.floor(pts/10); // some coins reward
+    state.score += pts;
+    state.streak += 1;
+    // combo
+    if(state.streak >= 3) state.score += Math.floor(state.streak/2)*5;
+    // update UI & storage
+    $('#score').textContent = state.score; scorePanel.textContent = state.score;
+    coinsEl.textContent = state.coins; coinsPanel.textContent = state.coins;
+    saveHighAndCoins();
+    // remove customer
+    clearPlate();
+    customerLeaves(matched, true);
+    // small spawn
+    setTimeout(()=> spawnCustomers(1), 800);
+  } else {
+    // wrong serve
+    state.streak = 0;
+    $('#streak').textContent = state.streak;
+    playError();
+    // small penalty: reduce customers' time a bit
+    state.customers.forEach(c => c.timeLeft = Math.max(0, c.timeLeft - 2));
+  }
+  $('#streak').textContent = state.streak;
+}
+
+/* ----- Day/Quiz logic ----- */
+function endDay(){
+  if(!state.playing) return;
+  state.playing = false;
+  // stop customer timers
+  state.customers.forEach(c=>{ if(c.interval) clearInterval(c.interval); });
+  quizDay.textContent = state.day;
+  showQuizRound();
+}
+
+/* Quiz round: 3 randomized non-repeating questions from QUIZ_BANK */
+let quizQueue = [];
+let quizIndex = 0;
+let quizCorrectCount = 0;
+function showQuizRound(){
+  // prepare queue
+  quizQueue = [...QUIZ_BANK].sort(()=>Math.random()-0.5).slice(0,3);
+  quizIndex = 0;
+  quizCorrectCount = 0;
+  state.nextDayTimeBoost = 0; // reset
+  $('#quizModal').style.display = 'flex';
+  showQuizQuestion(quizQueue[quizIndex]);
+}
+
+function showQuizQuestion(item){
+  quizQuestion.textContent = item.q;
+  quizOptions.innerHTML = '';
+  quizNote.textContent = '';
+  const answers = [...item.a].sort(()=>Math.random()-0.5);
+  answers.forEach(ans=>{
+    const b = document.createElement('button'); b.className='btn'; b.textContent = ans.t; b.style.textAlign='left';
+    b.addEventListener('click', ()=>{
+      if(ans.ok){
+        quizNote.style.color = 'green'; quizNote.textContent = '✔ Correct! +10 coins & +2s time next day';
+        playSuccess();
+        state.coins += 10;
+        state.nextDayTimeBoost += 2;
+        quizCorrectCount++;
+        saveHighAndCoins();
+      } else {
+        quizNote.style.color = 'red'; quizNote.textContent = '✖ Not correct.';
+        playError();
+      }
+      // show next button
+      nextQuizBtn.style.display = 'inline-block';
+      // disable all buttons
+      Array.from(quizOptions.children).forEach(x=> x.disabled = true);
+    });
+    quizOptions.appendChild(b);
+  });
+  nextQuizBtn.style.display = 'none';
+}
+
+/* proceed to next question or finish */
+nextQuizBtn.addEventListener('click', ()=>{
+  quizIndex++;
+  if(quizIndex < quizQueue.length){
+    showQuizQuestion(quizQueue[quizIndex]);
+  } else {
+    finishQuiz();
+  }
+});
+
+/* finish quiz: apply bonuses and start next day */
+function finishQuiz(){
+  $('#quizModal').style.display = 'none';
+  // apply coins already added; apply time boost state.nextDayTimeBoost
+  // increment day and level
+  state.day += 1;
+  state.level = 1 + Math.floor(state.day/2);
+  $('#day').textContent = state.day;
+  $('#level').textContent = state.level;
+  $('#dayPanel').textContent = state.day;
+  $('#levelPanel').textContent = state.level;
+  $('#coins').textContent = state.coins; $('#coinsPanel').textContent = state.coins;
+  saveHighAndCoins();
+  // clear previous customers & plate
+  state.customers.forEach(c=> { if(c.interval) clearInterval(c.interval); if(c.el && c.el.parentNode) c.el.parentNode.removeChild(c.el); });
+  state.customers = []; state.plate = []; renderPlate();
+  // resume playing and spawn new customers (time boost included)
+  state.playing = true;
+  // spawn a base number increasing by level
+  spawnCustomers(Math.min(4, 1 + Math.floor(state.level/1.2)));
+}
+
+/* close quiz (early): starts next day with no bonuses */
+closeQuizBtn.addEventListener('click', ()=>{
+  $('#quizModal').style.display = 'none';
+  state.playing = true;
+  spawnCustomers(Math.min(3, 1 + Math.floor(state.level/1.2)));
+});
+
+/* ----- Controls ----- */
+startBtn.addEventListener('click', ()=>{
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  if(!state.playing){
+    state.playing = true;
+    state.day = 1; state.level = 1; state.score = 0; state.streak = 0; state.plate = [];
+    $('#score').textContent = state.score; scorePanel.textContent = state.score;
+    $('#day').textContent = state.day; $('#level').textContent = state.level;
+    $('#dayPanel').textContent = state.day; $('#levelPanel').textContent = state.level;
+    state.nextDayTimeBoost = 0;
+    spawnCustomers(3);
+  }
+});
+endDayBtn.addEventListener('click', endDay);
+serveBtn.addEventListener('click', serve);
+clearBtn.addEventListener('click', ()=>{ clearPlate(); });
+pauseBtn.addEventListener('click', ()=>{ state.paused = !state.paused; pauseBtn.textContent = state.paused ? 'Resume' : 'Pause'; });
+showHighBtn.addEventListener('click', ()=> alert('High Score: ' + state.highScore));
+resetBtn.addEventListener('click', ()=>{ if(confirm('Reset high score and coins?')){ localStorage.removeItem(HS_KEY); localStorage.removeItem(COINS_KEY); loadInitial(); alert('Reset done'); }});
+
+/* ----- Init ----- */
+function loadInitial(){
+  loadHighAndCoins();
+  buildIngredientButtons();
+  $('#score').textContent = state.score;
+  $('#scorePanel').textContent = state.score;
+  $('#day').textContent = state.day;
+  $('#level').textContent = state.level;
+  $('#dayPanel').textContent = state.day;
+  $('#levelPanel').textContent = state.level;
+  $('#coins').textContent = state.coins;
+}
+loadInitial();
+
+/* auto-spawn when few customers */
+setInterval(()=>{
+  if(state.playing && !state.paused && state.customers.length < Math.min(4, 1 + Math.floor(state.level/1.2))){
+    spawnCustomers(1);
+  }
+},3000);
+
+/* small visual nudge */
+setInterval(()=>{
+  $$('.customer').forEach((el,i)=> el.style.transform = `translateY(${(i%2)*6}px)`);
+},1500);
+
+</script>
+</body>
+</html>
